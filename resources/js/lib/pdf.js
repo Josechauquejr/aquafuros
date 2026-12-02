@@ -31,6 +31,22 @@ async function gerarPdfDeElementos(elementos, formato) {
     ]);
     await document.fonts.ready;
 
+    // O html2canvas mede a linha de base do texto com um <img> inline no
+    // documento PRINCIPAL. O reset do Tailwind (img { display: block }) atira
+    // essa imagem para a linha seguinte: o texto sai desenhado mais abaixo e
+    // fica cortado a meio nos campos com overflow (nomes truncados, etc.).
+    const correccaoMetricas = document.createElement("style");
+    correccaoMetricas.textContent = 'img[width="1"][height="1"] { display: inline !important; }';
+    document.head.appendChild(correccaoMetricas);
+
+    try {
+        return await desenharPaginas(elementos, formato, html2canvas, jsPDF);
+    } finally {
+        correccaoMetricas.remove();
+    }
+}
+
+async function desenharPaginas(elementos, formato, html2canvas, jsPDF) {
     const paginaLargura = formato === "58mm" ? 58 : 210;
     const paginaAltura = formato === "58mm" ? 174 : 297;
 
@@ -49,16 +65,35 @@ async function gerarPdfDeElementos(elementos, formato) {
             scale: 3,
             useCORS: true,
             backgroundColor: "#ffffff",
+            onclone: (documentoClone) => {
+                // A pré-visualização pode estar reduzida (scale) para caber no
+                // telemóvel: a cópia é sempre desenhada no tamanho real da folha.
+                documentoClone.querySelectorAll("[data-folhas-escaladas]").forEach((el) => {
+                    el.style.transform = "none";
+                    if (el.parentElement) {
+                        el.parentElement.style.height = "auto";
+                        el.parentElement.style.overflow = "visible";
+                    }
+                });
+                // O html2canvas não suporta números tabulares (tabular-nums):
+                // desenha-os com outra largura e "350,00 MT" sai "350,0MT".
+                const semTabulares = documentoClone.createElement("style");
+                semTabulares.textContent = "* { font-variant-numeric: normal !important; }";
+                documentoClone.head.appendChild(semTabulares);
+            },
         });
 
         const escalaPxParaMm = paginaLargura / canvas.width;
         const alturaImagemMm = canvas.height * escalaPxParaMm;
 
-        // O canvas arredonda dimensões para píxeis inteiros. Uma folha A4
-        // pode exceder 297 mm por uma fracção e criar uma página vazia.
-        if (alturaImagemMm <= paginaAltura + 0.5) {
+        // O canvas arredonda dimensões para píxeis inteiros: uma folha pode
+        // exceder a página por uma fracção. Nesse caso reduz-se ligeiramente
+        // (mantendo a proporção) em vez de criar uma página quase vazia.
+        if (alturaImagemMm <= paginaAltura + 3) {
+            const ajuste = Math.min(1, paginaAltura / alturaImagemMm);
+            const largura = paginaLargura * ajuste;
             if (!primeiraPaginaDoPdf) pdf.addPage([paginaLargura, paginaAltura]);
-            pdf.addImage(canvas.toDataURL("image/png"), "PNG", 0, 0, paginaLargura, Math.min(alturaImagemMm, paginaAltura));
+            pdf.addImage(canvas.toDataURL("image/png"), "PNG", (paginaLargura - largura) / 2, 0, largura, alturaImagemMm * ajuste);
             primeiraPaginaDoPdf = false;
             continue;
         }

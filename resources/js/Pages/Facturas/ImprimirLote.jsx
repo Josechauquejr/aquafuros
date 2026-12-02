@@ -9,6 +9,7 @@ import FacturaA4 from "@/Components/print/FacturaA4";
 import AnexoOrigensFactura from "@/Components/print/AnexoOrigensFactura";
 import { resumoDocumento } from "@/lib/facturaDocumento";
 import FormatoImpressaoToggle, { EstiloPagina } from "@/Components/print/FormatoImpressaoToggle";
+import FolhasAjustadas from "@/Components/print/FolhasAjustadas";
 import useFormatoImpressao from "@/hooks/useFormatoImpressao";
 
 export default function ImprimirLote({ facturas, empresa, primeirasLeituras = {}, consumosAnteriores = {}, qrUrls = {} }) {
@@ -80,15 +81,15 @@ export default function ImprimirLote({ facturas, empresa, primeirasLeituras = {}
                 <div ref={medicaoRef} aria-hidden="true" className="invisible fixed left-[-10000px] top-0 w-[186mm] print:hidden">
                     {facturas.map(factura => <div key={factura.id}><FacturaCompacta {...propsFactura(factura)} empresa={empresa} /></div>)}
                 </div>
-                <div className="overflow-x-auto print:overflow-visible">
-                    <div className="mx-auto w-[210mm] space-y-6 print:w-full print:space-y-0">
+                <div className="px-3 print:px-0">
+                    <FolhasAjustadas className="space-y-6 print:space-y-0">
                         {paginas.map((pagina, index) => <div key={index} ref={registarPagina(index)} className={pagina.individual ? "bg-white" : "documento-papel min-h-[297mm] bg-white p-[12mm] shadow-sm ring-1 ring-slate-200 print:min-h-[273mm] print:p-0 print:shadow-none print:ring-0"} style={index < paginas.length + anexos.length - 1 ? { breakAfter: "page" } : undefined}>
                             {pagina.facturas.map((factura, i) => pagina.individual ? <FacturaA4 key={factura.id} {...propsFactura(factura)} /> : <Fragment key={factura.id}>{i > 0 && <LinhaCorte />}<FacturaCompacta {...propsFactura(factura)} empresa={empresa} /></Fragment>)}
                         </div>)}
                         {anexos.map((anexo, index) => <div key={`anexo-${anexo.factura.id}-${anexo.numero}`} ref={registarPagina(paginas.length + index)} className="documento-papel min-h-[297mm] bg-white p-[12mm] shadow-sm ring-1 ring-slate-200 print:min-h-[273mm] print:p-0 print:shadow-none print:ring-0" style={index < anexos.length - 1 ? {breakAfter: "page"} : undefined}>
                             <AnexoOrigensFactura {...anexo} empresa={empresa} qrUrl={qrUrls[anexo.factura.id]} />
                         </div>)}
-                    </div>
+                    </FolhasAjustadas>
                 </div>
             </>}
         </div>

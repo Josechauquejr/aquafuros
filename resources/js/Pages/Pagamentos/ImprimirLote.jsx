@@ -6,6 +6,7 @@ import { useRef } from "react";
 import AnimatedButton from "@/Components/AnimatedButton";
 import BotaoDescarregarPdfLote from "@/Components/print/BotaoDescarregarPdfLote";
 import FormatoImpressaoToggle, { EstiloPagina } from "@/Components/print/FormatoImpressaoToggle";
+import FolhasAjustadas from "@/Components/print/FolhasAjustadas";
 import ReciboTermico58mm from "@/Components/print/ReciboTermico58mm";
 import useFormatoImpressao from "@/hooks/useFormatoImpressao";
 import { formatCurrency, formatDateTime } from "@/lib/utils";
@@ -198,12 +199,13 @@ export default function ImprimirLote({ pagamentos, primeirasLeituras, qrUrls = {
                     ))}
                 </div>
             ) : (
-                <div className="mx-auto max-w-[210mm] space-y-6 px-4 print:space-y-0 print:px-0">
+                <div className="px-3 print:px-0">
+                <FolhasAjustadas className="space-y-6 print:space-y-0">
                     {paginas.map((grupo, pageIndex) => (
                         <div
                             key={pageIndex}
                             ref={registarPagina(pageIndex)}
-                            className="bg-white p-[12mm] shadow-sm ring-1 ring-slate-200 print:p-0 print:shadow-none print:ring-0"
+                            className="documento-papel min-h-[297mm] bg-white p-[12mm] shadow-sm ring-1 ring-slate-200 print:min-h-[273mm] print:p-0 print:shadow-none print:ring-0"
                             style={pageIndex < paginas.length - 1 ? { breakAfter: "page" } : undefined}
                         >
                             {grupo.map((pagamento, i) => (
@@ -219,6 +221,7 @@ export default function ImprimirLote({ pagamentos, primeirasLeituras, qrUrls = {
                             ))}
                         </div>
                     ))}
+                </FolhasAjustadas>
                 </div>
             )}
         </div>

@@ -3,7 +3,7 @@ import { ChartLine, Container, FileText, Gauge, House, Map, Phone, Tag, Trash2, 
 import AppShell, { ConteudoDaPagina } from "@/Components/AppShell";
 
 // Menu pela ordem do ciclo do mês (modelo mental do operador): Hoje → Ciclo do
-// mês → Terreno → Cadastro → Análise → Configuração. 6 grupos, máx. 4 itens.
+// mês → Cadastro → Terreno → Análise → Configuração. 6 grupos, máx. 4 itens.
 // Saíram do menu: Notificações (estão no Painel), Leituras estimadas (separador
 // dentro de Leituras), Ler QR (botão na barra de topo) e Emails de autenticação.
 const navGroups = [
@@ -16,13 +16,13 @@ const navGroups = [
         { label: "Caixa", href: "/pagamentos", icon: Wallet, activoEm: ["/creditos", "/ler-qr"], roles: ["administrador", "gestor", "caixa"] },
         { label: "Cobrança", href: "/cobranca", icon: Phone, roles: ["administrador", "gestor"] },
     ] },
-    { categoria: "Terreno", items: [
-        { label: "Ocorrências", href: "/ocorrencias", icon: Wrench, roles: ["administrador", "gestor", "tecnico"] },
-        { label: "Produção de água", href: "/producao", icon: Container, roles: ["administrador", "gestor", "tecnico"] },
-    ] },
     { categoria: "Cadastro", items: [
         { label: "Clientes", href: "/clientes", icon: Users, roles: ["administrador", "gestor"] },
         { label: "Zonas", href: "/zonas", icon: Map, roles: ["administrador"] },
+    ] },
+    { categoria: "Terreno", items: [
+        { label: "Ocorrências", href: "/ocorrencias", icon: Wrench, roles: ["administrador", "gestor", "tecnico"] },
+        { label: "Produção de água", href: "/producao", icon: Container, roles: ["administrador", "gestor", "tecnico"] },
     ] },
     { categoria: "Análise", items: [
         { label: "Indicadores", href: "/admin/kpis", icon: ChartLine, roles: ["administrador", "gestor"] },

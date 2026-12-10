@@ -22,7 +22,6 @@ import ConfirmDialog from "@/Components/ConfirmDialog";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Campo as CampoDetalhe, Campos, Destaque, Destaques, MaisDetalhes, SeccaoDetalhe } from "@/Components/DataTable/Detalhe";
 import { IconLink } from "@/Components/IconButton";
-import ImportarDividas from "@/Components/ImportarDividas";
 import InlineNotice from "@/Components/InlineNotice";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
@@ -368,7 +367,6 @@ export default function Index({ clientes, tarifas, todasTarifas, bairros, zonas 
     const [paraEliminar, setParaEliminar] = useState(null);
     const [facturaParaPagar, setFacturaParaPagar] = useState(null);
     const [novaZonaAberta, setNovaZonaAberta] = useState(false);
-    const [importarAberto, setImportarAberto] = useState(false);
     const [previewInicial, setPreviewInicial] = useState(null);
     const correcaoInicialForm = useForm({ leitura_inicial: "", confirmar_leitura_inicial: true, motivo_leitura_inicial: "" });
     const novaZona = useForm({ nome: "" });
@@ -562,10 +560,10 @@ export default function Index({ clientes, tarifas, todasTarifas, bairros, zonas 
                     ))}
                 >
                     {ehAdministrador && (
-                        <SecondaryButton type="button" onClick={() => setImportarAberto(true)} className="min-h-[48px]">
+                        <Link href="/clientes/dividas-iniciais" className="inline-flex min-h-[48px] items-center gap-2 rounded-md border border-slate-300 bg-white px-4 text-sm font-semibold text-ink hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-[#F2F5FB]">
                             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-                            Importar dívidas
-                        </SecondaryButton>
+                            Dívidas iniciais
+                        </Link>
                     )}
                     <PrimaryButton
                         type="button"
@@ -578,7 +576,6 @@ export default function Index({ clientes, tarifas, todasTarifas, bairros, zonas 
                         Novo cliente
                     </PrimaryButton>
                 </CabecalhoLista>
-                <ImportarDividas show={importarAberto} onClose={() => setImportarAberto(false)} />
 
                 <InlineNotice show={tarifas.length === 0} tone="info">
                     Ainda não há nenhuma tarifa configurada, por isso não é possível adicionar clientes.{" "}

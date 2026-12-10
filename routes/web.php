@@ -136,6 +136,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('lixeira', [LixeiraController::class, 'index'])->name('lixeira.index');
 
         // Dívida anterior à entrada do cliente no sistema (ficha do cliente ou importação Excel/CSV).
+        Route::get('clientes/dividas-iniciais', [DividaInicialController::class, 'index'])->name('clientes.dividas-iniciais.index');
         Route::get('clientes/dividas-iniciais/modelo', [DividaInicialController::class, 'modelo'])->name('clientes.dividas-iniciais.modelo');
         Route::post('clientes/dividas-iniciais/previsualizar', [DividaInicialController::class, 'previsualizar'])->name('clientes.dividas-iniciais.preview');
         Route::post('clientes/dividas-iniciais', [DividaInicialController::class, 'importar'])->name('clientes.dividas-iniciais.importar');

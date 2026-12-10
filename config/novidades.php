@@ -92,7 +92,7 @@ return [
         'titulo' => 'Dívida inicial dos clientes',
         'resumo' => 'Registe o que cada cliente já devia antes de entrar no sistema. Siga os passos.',
         'guiada' => true,
-        'accao' => ['rotulo' => 'Ir para Clientes', 'href' => '/clientes'],
+        'accao' => ['rotulo' => 'Abrir Dívidas iniciais', 'href' => '/clientes/dividas-iniciais'],
         'novidades' => [
             [
                 'titulo' => 'Para que serve',
@@ -106,12 +106,12 @@ return [
             ],
             [
                 'titulo' => 'Muitos clientes de uma vez',
-                'texto' => 'Em Clientes, carregue em "Importar dívidas" e descarregue o modelo Excel. Ele já traz todos os clientes: preencha só a coluna "Dívida (MT)" dos que devem e deixe vazia a dos outros.',
+                'texto' => 'Em Clientes, carregue em "Dívidas iniciais". Abre uma lista como a da Cobrança: escreva o valor ao lado de cada cliente que deve e carregue Enter para passar ao seguinte. Use a pesquisa e o filtro por zona para ir mais rápido.',
                 'roles' => ['administrador'],
             ],
             [
                 'titulo' => 'Conferir e gravar',
-                'texto' => 'Envie a folha preenchida. O sistema mostra primeiro as dívidas novas, as correcções e as linhas com erro (cliente que não existe, valor inválido, cliente repetido). Só grava quando carregar em "Gravar"; as linhas com erro são ignoradas.',
+                'texto' => 'A barra em baixo mostra quantas alterações faltam gravar. Carregue em "Gravar": aparece um resumo com as dívidas novas, as corrigidas, as removidas e o total. Confirme para gravar todas de uma vez. Se já tem tudo numa folha, use "Importar Excel" no mesmo ecrã.',
                 'roles' => ['administrador'],
             ],
             [

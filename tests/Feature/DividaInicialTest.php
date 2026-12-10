@@ -109,6 +109,26 @@ class DividaInicialTest extends TestCase
         $this->assertEquals(2200, $cliente->fresh()->saldoEmAberto());
     }
 
+    public function test_ecra_de_dividas_iniciais_lista_os_clientes_so_para_o_administrador(): void
+    {
+        $comDivida = $this->cliente('CLI-0001');
+        $this->cliente('CLI-0002');
+        $this->definir($comDivida, 750);
+
+        $this->actingAs($this->admin)->get('/clientes/dividas-iniciais')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Clientes/DividasIniciais')
+                ->has('clientes', 2)
+                ->where('clientes.0.numero_cliente', 'CLI-0001')
+                ->where('clientes.0.divida', 750)
+                ->where('clientes.1.divida', null));
+
+        $gestor = User::factory()->create();
+        $gestor->assignRole('gestor');
+        $this->actingAs($gestor)->get('/clientes/dividas-iniciais')->assertForbidden();
+    }
+
     public function test_so_o_administrador_pode_definir(): void
     {
         $gestor = User::factory()->create();

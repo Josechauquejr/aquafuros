@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use App\Models\Factura;
+use App\Models\Zona;
 use App\Services\DividaInicial;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
 use Maatwebsite\Excel\Concerns\FromArray;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -23,6 +25,42 @@ class DividaInicialController extends Controller
     private const MAX_LINHAS = 5000;
 
     public function __construct(private DividaInicial $dividas) {}
+
+    /**
+     * Registo rápido, no estilo da Cobrança: todos os clientes numa tabela,
+     * com o valor escrito na própria linha e um só "Gravar" no fim. A
+     * pesquisa e os filtros são feitos no navegador, para que os valores
+     * escritos não se percam ao mudar de filtro.
+     */
+    public function index()
+    {
+        $dividas = Factura::where('tipo', DividaInicial::TIPO)->where('estado', '!=', 'anulada')
+            ->withCount('pagamentos')->get(['id', 'cliente_id', 'numero_factura', 'tipo', 'total_pagar', 'estado'])->keyBy('cliente_id');
+
+        $clientes = Cliente::with('zona:id,nome')->orderBy('numero_cliente')
+            ->get(['id', 'numero_cliente', 'nome', 'telefone', 'bairro', 'zona_id', 'estado'])
+            ->map(function (Cliente $cliente) use ($dividas) {
+                $divida = $dividas->get($cliente->id);
+
+                return [
+                    'id' => $cliente->id,
+                    'numero_cliente' => $cliente->numero_cliente,
+                    'nome' => $cliente->nome,
+                    'telefone' => $cliente->telefone,
+                    'zona_id' => $cliente->zona_id,
+                    'zona' => $cliente->zona?->nome ?? $cliente->bairro,
+                    'estado' => $cliente->estado,
+                    'divida' => $divida ? (float) $divida->total_pagar : null,
+                    'factura' => $divida?->numero_factura,
+                    'bloqueada' => $divida !== null && ($divida->estado !== 'pendente' || $divida->pagamentos_count > 0),
+                ];
+            })->values();
+
+        return Inertia::render('Clientes/DividasIniciais', [
+            'clientes' => $clientes,
+            'zonas' => Zona::orderBy('nome')->get(['id', 'nome']),
+        ]);
+    }
 
     /** Ficha do cliente: criar, corrigir ou remover (0) a dívida inicial. */
     public function definir(Request $request, Cliente $cliente)
@@ -110,7 +148,7 @@ class DividaInicialController extends Controller
             $analise['erros'] ? "{$analise['erros']} linha(s) ignorada(s) por erro" : null,
         ]);
 
-        return redirect()->route('clientes.index')
+        return back()
             ->with('status', $partes ? 'Importação concluída: '.implode(', ', $partes).'.' : 'Nada a importar: os valores já estavam registados.');
     }
 

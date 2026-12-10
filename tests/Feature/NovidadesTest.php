@@ -57,4 +57,19 @@ class NovidadesTest extends TestCase
         $this->actingAs($admin)->get('/profile')
             ->assertInertia(fn (Assert $p) => $p->has('novidade'));
     }
+
+    public function test_novidade_guiada_envia_os_passos_e_a_accao_final(): void
+    {
+        $admin = $this->utilizador('administrador');
+        config(['novidades' => [[
+            'id' => 'guiada', 'data' => '2026-12-10', 'titulo' => 'Guia', 'guiada' => true,
+            'accao' => ['rotulo' => 'Ir para Clientes', 'href' => '/clientes'],
+            'novidades' => [['titulo' => 'Passo 1', 'texto' => 'a'], ['titulo' => 'Passo 2', 'texto' => 'b']],
+        ]]]);
+
+        $this->actingAs($admin)->get('/profile')->assertInertia(fn (Assert $p) => $p
+            ->where('novidade.guiada', true)
+            ->where('novidade.accao.href', '/clientes')
+            ->count('novidade.novidades', 2));
+    }
 }

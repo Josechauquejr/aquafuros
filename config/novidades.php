@@ -8,6 +8,10 @@
  * um 'id' novo e único. A mais recente é a que se mostra; quem já viu o 'id'
  * não volta a vê-la. Cada novidade pode limitar-se a certos papéis com 'roles'
  * (sem 'roles' = para todos); se nenhuma servir ao utilizador, nada aparece.
+ *
+ * Com 'guiada' => true mostra um passo de cada vez (Anterior/Seguinte) em vez
+ * da lista; 'accao' => ['rotulo' => ..., 'href' => ...] acrescenta no fim um
+ * botão que leva à página onde se faz o que foi explicado.
  */
 
 return [
@@ -78,6 +82,46 @@ return [
             [
                 'titulo' => 'Prazo de pagamento',
                 'texto' => 'As facturas emitidas entre os dias 20 e 29 vencem no dia 10 do mês seguinte. As multas só se aplicam depois do vencimento, excepto nos meses desactivados.',
+                'roles' => ['administrador'],
+            ],
+        ],
+    ],
+    [
+        'id' => '2026-12-10-divida-inicial',
+        'data' => '2026-12-10',
+        'titulo' => 'Dívida inicial dos clientes',
+        'resumo' => 'Registe o que cada cliente já devia antes de entrar no sistema. Siga os passos.',
+        'guiada' => true,
+        'accao' => ['rotulo' => 'Ir para Clientes', 'href' => '/clientes'],
+        'novidades' => [
+            [
+                'titulo' => 'Para que serve',
+                'texto' => 'A dívida que o cliente trazia de antes fica numa factura própria, "Dívida inicial". Conta logo no valor que o cliente deve, pode ser paga na Caixa e aparece como dívida anterior na próxima factura. Não conta como facturação do mês nos indicadores.',
+                'roles' => ['administrador'],
+            ],
+            [
+                'titulo' => 'Um cliente de cada vez',
+                'texto' => 'Abra a ficha do cliente. No cartão Situação, carregue em "Registar dívida inicial", escreva o valor em MT e guarde.',
+                'roles' => ['administrador'],
+            ],
+            [
+                'titulo' => 'Muitos clientes de uma vez',
+                'texto' => 'Em Clientes, carregue em "Importar dívidas" e descarregue o modelo Excel. Ele já traz todos os clientes: preencha só a coluna "Dívida (MT)" dos que devem e deixe vazia a dos outros.',
+                'roles' => ['administrador'],
+            ],
+            [
+                'titulo' => 'Conferir e gravar',
+                'texto' => 'Envie a folha preenchida. O sistema mostra primeiro as dívidas novas, as correcções e as linhas com erro (cliente que não existe, valor inválido, cliente repetido). Só grava quando carregar em "Gravar"; as linhas com erro são ignoradas.',
+                'roles' => ['administrador'],
+            ],
+            [
+                'titulo' => 'Corrigir ou remover',
+                'texto' => 'Na ficha do cliente, use "Corrigir dívida inicial". Para remover, ponha 0. Depois de o cliente pagar alguma parte, o valor fica bloqueado.',
+                'roles' => ['administrador'],
+            ],
+            [
+                'titulo' => 'Prazo',
+                'texto' => 'A dívida inicial vence no dia 10 do mês seguinte, como as outras facturas. Se não for paga até lá, aplica-se a multa normal na facturação seguinte.',
                 'roles' => ['administrador'],
             ],
         ],

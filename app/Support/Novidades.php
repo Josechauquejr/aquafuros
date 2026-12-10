@@ -7,7 +7,7 @@ use App\Models\User;
 /** A novidade do sistema que o utilizador ainda não viu (config/novidades.php). */
 class Novidades
 {
-    /** @return array{id: string, data: string, titulo: string, resumo: ?string, novidades: array<int, array{titulo: string, texto: string}>}|null */
+    /** @return array{id: string, data: string, titulo: string, resumo: ?string, guiada: bool, accao: ?array{rotulo: string, href: string}, novidades: array<int, array{titulo: string, texto: string}>}|null */
     public static function pendente(?User $user): ?array
     {
         $ultima = collect(config('novidades', []))->last();
@@ -32,6 +32,8 @@ class Novidades
             'data' => $ultima['data'],
             'titulo' => $ultima['titulo'],
             'resumo' => $ultima['resumo'] ?? null,
+            'guiada' => (bool) ($ultima['guiada'] ?? false),
+            'accao' => $ultima['accao'] ?? null,
             'novidades' => $itens,
         ];
     }

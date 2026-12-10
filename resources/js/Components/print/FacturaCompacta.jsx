@@ -63,41 +63,53 @@ export default function FacturaCompacta({ factura, empresa, qrUrl }) {
                 </div>
             </section>
 
-            <section className="flex min-w-0 flex-col gap-[2mm] px-[4mm] py-[3mm]">
+            <section className="flex min-w-0 flex-col gap-[2.5mm] px-[4mm] py-[3mm]">
                 <div>
                     <p className="text-[7pt] text-slate-600">Cliente</p>
-                    <p className="truncate text-[11pt] font-bold">{factura.cliente?.nome ?? "Cliente removido"}</p>
-                    <p className="truncate text-[7pt] text-slate-600">
+                    <p className="truncate text-[12.5pt] font-bold leading-tight">{factura.cliente?.nome ?? "Cliente removido"}</p>
+                    <p className="truncate text-[7.5pt] text-slate-600">
                         {factura.cliente?.numero_cliente ?? "—"}
                         {factura.cliente?.bairro ? ` · ${factura.cliente.bairro}` : ""}
                     </p>
                 </div>
                 {!ligacao && (
-                    <div className="grid grid-cols-3 overflow-hidden rounded-[1.8mm] border border-[#DDE2EE] text-center text-[7pt]">
-                        <div className="border-r border-[#DDE2EE] p-[1.2mm]">
-                            <p className="text-slate-600">Anterior</p>
-                            <p className="text-[9pt] font-bold tabular-nums">{factura.tipo === "consumo_estimado" ? "—" : volumeDocumento(leitura?.leitura_anterior)}</p>
+                    <div className="grid grid-cols-3 overflow-hidden rounded-[1.8mm] border border-[#DDE2EE] text-center text-[7.5pt]">
+                        <div className="border-r border-[#DDE2EE] px-[1.2mm] py-[2.2mm]">
+                            <p className="text-slate-600">Leitura anterior</p>
+                            <p className="mt-[0.5mm] text-[11pt] font-bold tabular-nums">{factura.tipo === "consumo_estimado" ? "—" : volumeDocumento(leitura?.leitura_anterior)}</p>
                         </div>
-                        <div className="border-r border-[#DDE2EE] p-[1.2mm]">
-                            <p className="text-slate-600">Actual</p>
-                            <p className="text-[9pt] font-bold tabular-nums">{factura.tipo === "consumo_estimado" ? "estimado" : volumeDocumento(leitura?.leitura_actual)}</p>
+                        <div className="border-r border-[#DDE2EE] px-[1.2mm] py-[2.2mm]">
+                            <p className="text-slate-600">Leitura actual</p>
+                            <p className="mt-[0.5mm] text-[11pt] font-bold tabular-nums">{factura.tipo === "consumo_estimado" ? "estimado" : volumeDocumento(leitura?.leitura_actual)}</p>
                         </div>
-                        <div className="p-[1.2mm]">
+                        <div className="px-[1.2mm] py-[2.2mm]">
                             <p className="font-semibold text-brand">Consumo</p>
-                            <p className="text-[9pt] font-extrabold tabular-nums text-brand">{volumeDocumento(resumo.consumo)}</p>
+                            <p className="mt-[0.5mm] text-[11pt] font-extrabold tabular-nums text-brand">{volumeDocumento(resumo.consumo)}</p>
                         </div>
                     </div>
                 )}
-                <table className="w-full border-collapse text-[7.5pt] tabular-nums">
-                    <tbody>
-                        {linhas.slice(0, 5).map(([texto, valor]) => (
-                            <tr key={texto} className="border-b border-[#E8ECF4] last:border-0">
-                                <td className="py-[0.8mm] pr-2">{texto}</td>
-                                <td className="whitespace-nowrap py-[0.8mm] text-right">{moedaDocumento(valor)}</td>
+                <div>
+                    <p className="mb-[0.8mm] text-[7pt] font-bold uppercase tracking-[1px] text-slate-600">Detalhe</p>
+                    <table className="w-full border-collapse text-[8pt] tabular-nums">
+                        <tbody>
+                            {linhas.slice(0, 5).map(([texto, valor]) => (
+                                <tr key={texto} className="border-b border-[#E8ECF4]">
+                                    <td className="py-[1.1mm] pr-2">{texto}</td>
+                                    <td className="whitespace-nowrap py-[1.1mm] text-right">{moedaDocumento(valor)}</td>
+                                </tr>
+                            ))}
+                            <tr className="font-bold">
+                                <td className="pt-[1.3mm] pr-2">Total a pagar</td>
+                                <td className="whitespace-nowrap pt-[1.3mm] text-right">{moedaDocumento(resumo.aPagar)}</td>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </tbody>
+                    </table>
+                    {resumo.tarifaMinima && !ligacao && (
+                        <p className="mt-[1.2mm] text-[6.8pt] leading-snug text-slate-600">
+                            Tarifa mínima de {moedaDocumento(factura.cliente.tarifa.taxa_minima)}, aplicável ao consumo até {volumeDocumento(factura.cliente.tarifa.consumo_minimo_m3)}.
+                        </p>
+                    )}
+                </div>
                 <p className="mt-auto border-t border-[#DDE2EE] pt-[1.5mm] text-[6.8pt] leading-snug text-slate-600">
                     <strong className="text-black">Aviso:</strong> pague até {formatDate(factura.data_vencimento)}. Depois desta data aplica-se multa por atraso e o fornecimento de água pode ser cortado.
                 </p>

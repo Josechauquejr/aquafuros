@@ -1,6 +1,6 @@
 import { Head, Link, router } from "@inertiajs/react";
 import { ArrowLeft, FileSpreadsheet, Lock, Search } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AdminLayout from "@/Layouts/AdminLayout";
 import AnimatedPanel from "@/Components/AnimatedPanel";
 import CabecalhoLista from "@/Components/CabecalhoLista";
@@ -41,6 +41,8 @@ export default function DividasIniciais({ clientes, zonas }) {
     const [aGravar, setAGravar] = useState(false);
     const [importar, setImportar] = useState(false);
     const entradas = useRef({});
+    const coluna = useRef(null);
+    const [barra, setBarra] = useState(null);
 
     const totais = useMemo(() => {
         const com = clientes.filter((c) => c.divida != null);
@@ -65,6 +67,32 @@ export default function DividasIniciais({ clientes, zonas }) {
     }), [clientes, valores]);
     const invalidos = clientes.filter((c) => c.id in valores && Number.isNaN(lerValor(valores[c.id]))).length;
     const totalDepois = totais.valor + alteracoes.reduce((t, a) => t + a.valor - (a.cliente.divida ?? 0), 0);
+
+    const haAlteracoes = alteracoes.length > 0;
+
+    // A barra de gravar fica fixa no fundo do ecrã, alinhada com a coluna de
+    // conteúdo (o overflow-x global do body impede o position: sticky).
+    useEffect(() => {
+        if (!haAlteracoes || !coluna.current) return undefined;
+        const el = coluna.current;
+        const medir = () => {
+            const r = el.getBoundingClientRect();
+            const css = getComputedStyle(el);
+            const esquerda = r.left + parseFloat(css.paddingLeft);
+            let largura = r.width - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+            // Em md+ o botão flutuante da Aqua ocupa o canto inferior direito.
+            if (window.innerWidth >= 768) largura = Math.min(largura, window.innerWidth - 112 - esquerda);
+            setBarra({ left: esquerda, width: largura });
+        };
+        medir();
+        const ro = new ResizeObserver(medir);
+        ro.observe(el);
+        window.addEventListener("resize", medir);
+        return () => {
+            ro.disconnect();
+            window.removeEventListener("resize", medir);
+        };
+    }, [haAlteracoes]);
 
     const visiveis = useMemo(() => {
         const alvo = pesquisa.trim().toLowerCase();
@@ -125,7 +153,7 @@ export default function DividasIniciais({ clientes, zonas }) {
     return (
         <AdminLayout>
             <Head title="Dívidas iniciais" />
-            <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
+            <div ref={coluna} className={cn("mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:px-8", haAlteracoes && "pb-48 md:pb-24")}>
                 <Link href="/clientes" className="inline-flex items-center gap-2 self-start text-sm font-semibold text-cyan-700 hover:text-cyan-800 dark:text-cyan-400">
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Clientes
                 </Link>
@@ -260,8 +288,10 @@ export default function DividasIniciais({ clientes, zonas }) {
                     )}
                 </AnimatedPanel>
 
-                {alteracoes.length > 0 && (
-                    <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-[#DDE2EE] bg-white/95 px-4 py-3 shadow-[0_8px_28px_rgba(3,9,35,0.14)] backdrop-blur md:bottom-4 dark:border-slate-800 dark:bg-[#171B23]/95">
+                {haAlteracoes && barra && (
+                    <div
+                        style={{ left: barra.left, width: barra.width }}
+                        className="fixed bottom-[calc(120px+env(safe-area-inset-bottom))] z-30 rounded-2xl border border-[#DDE2EE] bg-white/95 px-4 py-3 shadow-[0_8px_28px_rgba(3,9,35,0.14)] backdrop-blur md:bottom-4 dark:border-slate-800 dark:bg-[#171B23]/95">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <p className="text-sm text-slate-600 dark:text-slate-300">
                                 <strong className="text-ink dark:text-[#F2F5FB]">{contagem(alteracoes.length, "alteração", "alterações")}</strong> por gravar

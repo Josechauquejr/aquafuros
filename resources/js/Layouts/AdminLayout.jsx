@@ -3,7 +3,7 @@ import { ChartLine, Container, FileText, Gauge, House, Map, Phone, Tag, Trash2, 
 import AppShell, { ConteudoDaPagina } from "@/Components/AppShell";
 
 // Menu pela ordem do ciclo do mês (modelo mental do operador): Hoje → Ciclo do
-// mês → Cadastro → Terreno → Análise → Configuração. 6 grupos, máx. 4 itens.
+// mês → Cadastro → Terreno → Análise → Configuração. 6 grupos, máx. 5 itens.
 // Saíram do menu: Notificações (estão no Painel), Leituras estimadas (separador
 // dentro de Leituras), Ler QR (botão na barra de topo) e Emails de autenticação.
 const navGroups = [
@@ -11,13 +11,13 @@ const navGroups = [
         { label: "Painel", href: "/dashboard", icon: House, activoEm: ["/notificacoes-sistema"], badge: "alertas" },
     ] },
     { categoria: "Ciclo do mês", items: [
+        { label: "Clientes", href: "/clientes", icon: Users, roles: ["administrador", "gestor"] },
         { label: "Leituras", href: "/leituras", icon: Gauge, activoEm: ["/leituras-estimadas"], badge: "leituras", roles: ["administrador", "gestor", "tecnico"] },
         { label: "Facturas", href: "/facturas", icon: FileText, roles: ["administrador", "gestor"] },
         { label: "Caixa", href: "/pagamentos", icon: Wallet, activoEm: ["/creditos", "/ler-qr"], roles: ["administrador", "gestor", "caixa"] },
         { label: "Cobrança", href: "/cobranca", icon: Phone, roles: ["administrador", "gestor"] },
     ] },
     { categoria: "Cadastro", items: [
-        { label: "Clientes", href: "/clientes", icon: Users, roles: ["administrador", "gestor"] },
         { label: "Zonas", href: "/zonas", icon: Map, roles: ["administrador"] },
     ] },
     { categoria: "Terreno", items: [

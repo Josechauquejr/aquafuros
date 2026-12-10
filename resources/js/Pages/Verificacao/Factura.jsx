@@ -71,10 +71,10 @@ export default function Factura({ documento }) {
                         </div>
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
                             <dt className="text-slate-500 dark:text-slate-400">
-                                {ehLigacao ? "Tipo" : "Período de facturação"}
+                                {ehLigacao || documento.tipo === "saldo_inicial" ? "Tipo" : "Período de facturação"}
                             </dt>
                             <dd className="font-medium text-slate-800 dark:text-slate-200">
-                                {ehLigacao ? "Taxa de ligação de água" : `${meses[documento.mes - 1]} de ${documento.ano}`}
+                                {ehLigacao ? "Taxa de ligação de água" : documento.tipo === "saldo_inicial" ? "Dívida inicial (anterior ao sistema)" : `${meses[documento.mes - 1]} de ${documento.ano}`}
                             </dd>
                         </div>
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">

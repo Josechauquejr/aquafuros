@@ -1,5 +1,6 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
 import {
+    FileSpreadsheet,
     Eye,
     Pencil,
     Phone,
@@ -21,6 +22,7 @@ import ConfirmDialog from "@/Components/ConfirmDialog";
 import DataTable from "@/Components/DataTable/DataTable";
 import { Campo as CampoDetalhe, Campos, Destaque, Destaques, MaisDetalhes, SeccaoDetalhe } from "@/Components/DataTable/Detalhe";
 import { IconLink } from "@/Components/IconButton";
+import ImportarDividas from "@/Components/ImportarDividas";
 import InlineNotice from "@/Components/InlineNotice";
 import InputError from "@/Components/InputError";
 import InputLabel from "@/Components/InputLabel";
@@ -366,6 +368,7 @@ export default function Index({ clientes, tarifas, todasTarifas, bairros, zonas 
     const [paraEliminar, setParaEliminar] = useState(null);
     const [facturaParaPagar, setFacturaParaPagar] = useState(null);
     const [novaZonaAberta, setNovaZonaAberta] = useState(false);
+    const [importarAberto, setImportarAberto] = useState(false);
     const [previewInicial, setPreviewInicial] = useState(null);
     const correcaoInicialForm = useForm({ leitura_inicial: "", confirmar_leitura_inicial: true, motivo_leitura_inicial: "" });
     const novaZona = useForm({ nome: "" });
@@ -558,6 +561,12 @@ export default function Index({ clientes, tarifas, todasTarifas, bairros, zonas 
                         </span>
                     ))}
                 >
+                    {ehAdministrador && (
+                        <SecondaryButton type="button" onClick={() => setImportarAberto(true)} className="min-h-[48px]">
+                            <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
+                            Importar dívidas
+                        </SecondaryButton>
+                    )}
                     <PrimaryButton
                         type="button"
                         onClick={abrirNovo}
@@ -569,6 +578,7 @@ export default function Index({ clientes, tarifas, todasTarifas, bairros, zonas 
                         Novo cliente
                     </PrimaryButton>
                 </CabecalhoLista>
+                <ImportarDividas show={importarAberto} onClose={() => setImportarAberto(false)} />
 
                 <InlineNotice show={tarifas.length === 0} tone="info">
                     Ainda não há nenhuma tarifa configurada, por isso não é possível adicionar clientes.{" "}

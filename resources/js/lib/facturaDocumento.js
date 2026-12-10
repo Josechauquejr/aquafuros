@@ -40,7 +40,8 @@ export function resumoDocumento(factura) {
         saldoAnterior: cobranca?.saldo_anterior_actual ?? anterior + penalizacoesAnteriores,
         aPagar: cobranca?.saldo_actual ?? (["paga", "anulada", "transferida"].includes(factura.estado) ? 0 : Math.max(0, Number(factura.total_pagar) - pago)),
         totalEmitido: cobranca?.total_emitido ?? Number(factura.total_pagar),
-        consumoEmitido: cobranca?.consumo_emitido ?? Number(factura.valor_consumo),
+        // Na factura de dívida inicial o valor está em saldo_inicial, não no consumo.
+        consumoEmitido: factura.tipo === "saldo_inicial" ? Number(factura.saldo_inicial ?? factura.total_pagar ?? 0) : (cobranca?.consumo_emitido ?? Number(factura.valor_consumo)),
         acertoLeitura: Number(factura.valor_acerto_leitura ?? factura.emissao_original?.valor_acerto_leitura ?? 0),
         multaEmitida: cobranca?.multa_emitida ?? Number(factura.multa),
         ajustesPosteriores: cobranca?.ajustamentos_posteriores ?? 0,

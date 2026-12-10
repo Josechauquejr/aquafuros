@@ -64,6 +64,7 @@ const tipoConfig = {
     consumo: { label: "Consumo", tone: "cyan" },
     consumo_estimado: { label: "Consumo estimado", tone: "amber" },
     ligacao: { label: "Ligação", tone: "amber" },
+    saldo_inicial: { label: "Dívida inicial", tone: "slate" },
 };
 
 const periodoOrdinal = (p) => Number(p.ano) * 12 + Number(p.mes);
@@ -200,6 +201,7 @@ const colunas = [
                 <span className="flex flex-wrap items-center gap-1.5 text-[13px] text-slate-500 dark:text-slate-400">
                     <FacturaLink factura={factura} />
                     {factura.tipo === "ligacao" && <StatusBadge tone={tipoConfig.ligacao.tone}>{tipoConfig.ligacao.label}</StatusBadge>}
+                    {factura.tipo === "saldo_inicial" && <StatusBadge tone={tipoConfig.saldo_inicial.tone}>{tipoConfig.saldo_inicial.label}</StatusBadge>}
                     {factura.tipo === "consumo_estimado" && <StatusBadge tone={tipoConfig.consumo_estimado.tone}>{tipoConfig.consumo_estimado.label}</StatusBadge>}
                 </span>
             </div>
@@ -236,6 +238,7 @@ const cartaoFactura = (factura) => (
             <p className="flex flex-wrap items-center gap-1.5">
                 <FacturaLink factura={factura} />
                 {factura.tipo === "ligacao" && <StatusBadge tone={tipoConfig.ligacao.tone}>{tipoConfig.ligacao.label}</StatusBadge>}
+                    {factura.tipo === "saldo_inicial" && <StatusBadge tone={tipoConfig.saldo_inicial.tone}>{tipoConfig.saldo_inicial.label}</StatusBadge>}
                 {factura.tipo === "consumo_estimado" && <StatusBadge tone={tipoConfig.consumo_estimado.tone}>{tipoConfig.consumo_estimado.label}</StatusBadge>}
             </p>
             <p className="truncate text-sm text-slate-600 dark:text-slate-300">

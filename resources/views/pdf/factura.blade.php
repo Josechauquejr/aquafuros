@@ -21,13 +21,14 @@
             $estadoCor = '#be123c'; $estadoFundo = '#fff1f2';
         }
         $ligacao = $factura->tipo === 'ligacao';
+        $dividaInicial = $factura->tipo === 'saldo_inicial';
         $estimada = $factura->tipo === 'consumo_estimado';
         $cliente = $factura->cliente;
         $cobranca = $factura->cobranca;
         $anterior = $cobranca['principal_anterior_emitido'] ?? ($factura->divida_anterior_incluida ? (float) $factura->divida_anterior : 0);
         $multaAnteriorEmitida = $cobranca['multas_anteriores_emitidas'] ?? (float) $factura->multa_anterior;
         $multaEmitida = $cobranca['multa_emitida'] ?? (float) $factura->multa;
-        $consumoEmitido = $cobranca['consumo_emitido'] ?? (float) $factura->valor_consumo;
+        $consumoEmitido = $dividaInicial ? (float) $factura->saldo_inicial : ($cobranca['consumo_emitido'] ?? (float) $factura->valor_consumo);
         $totalEmitido = $cobranca['total_emitido'] ?? (float) $factura->total_pagar;
         $ajustamentos = $cobranca['ajustamentos_posteriores'] ?? 0;
         $multasPrevistas = $cobranca['multas_previstas'] ?? ($factura->multa_prevista ?? 0);
@@ -99,7 +100,9 @@
             @if ($cliente?->numero_contador)<div class="muted">Contador: {{ $cliente->numero_contador }}</div>@endif
         </td>
     </tr></table>
-    @if ($ligacao)
+    @if ($dividaInicial)
+        <div class="section card muted">Dívida anterior à entrada do cliente no sistema. Sem leitura de consumo associada.</div>
+    @elseif ($ligacao)
         <div class="section card muted">Taxa de ligação de água. Encargo único associado ao início do contrato de fornecimento.</div>
     @else
         <div class="section">
@@ -122,9 +125,9 @@
     <div class="section">
         <div class="heading">Discriminação da factura</div>
         <table class="values">
-            <tr><td class="muted">{{ $ligacao ? 'Taxa de ligação de água' : 'Valor do consumo do período' }}</td><td class="right number">{{ $mt($consumoEmitido) }}</td></tr>
+            <tr><td class="muted">{{ $ligacao ? 'Taxa de ligação de água' : ($dividaInicial ? 'Dívida inicial (anterior ao sistema)' : 'Valor do consumo do período') }}</td><td class="right number">{{ $mt($consumoEmitido) }}</td></tr>
             @if ((float) $factura->valor_acerto_leitura > 0)<tr><td class="muted">Acerto de leituras estimadas</td><td class="right number">{{ $mt($factura->valor_acerto_leitura) }}</td></tr>@endif
-            @if ($tarifaMinima && ! $ligacao)<tr><td colspan="2" class="small muted">Tarifa mínima de {{ $mt($tarifa->taxa_minima) }}, aplicável ao consumo até {{ $volume($tarifa->consumo_minimo_m3) }}.</td></tr>@endif
+            @if ($tarifaMinima && ! $ligacao && ! $dividaInicial)<tr><td colspan="2" class="small muted">Tarifa mínima de {{ $mt($tarifa->taxa_minima) }}, aplicável ao consumo até {{ $volume($tarifa->consumo_minimo_m3) }}.</td></tr>@endif
             @if ($anterior > 0)<tr><td class="muted">Saldo anterior em dívida (sem penalizações)</td><td class="right number">{{ $mt($anterior) }}</td></tr>@endif
             @if ($multaAnteriorEmitida > 0)<tr><td class="muted">Penalizações anteriores</td><td class="right number">{{ $mt($multaAnteriorEmitida) }}</td></tr>@endif
             <tr><td class="muted">Penalização na emissão</td><td class="right number">{{ $mt($multaEmitida) }}</td></tr>

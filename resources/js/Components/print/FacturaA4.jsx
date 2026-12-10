@@ -21,6 +21,7 @@ export default function FacturaA4({ factura, primeiraLeitura, consumoAnterior, q
     const estimada = factura.tipo === "consumo_estimado";
     const tarifa = factura.cliente?.tarifa;
     const ligacao = factura.tipo === "ligacao";
+    const dividaInicial = factura.tipo === "saldo_inicial";
     const prazo = factura.data_vencimento ? formatDate(factura.data_vencimento) : null;
 
     return (
@@ -44,7 +45,7 @@ export default function FacturaA4({ factura, primeiraLeitura, consumoAnterior, q
                     {leitura?.numero_leitura && <p className="text-[12px] text-slate-600">Leitura {leitura.numero_leitura}{factura.cliente?.numero_contador ? ` · contador ${factura.cliente.numero_contador}` : ""}</p>}
                 </div>
             </section>
-            {ligacao ? <p className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-slate-600">Taxa de ligação de água. Encargo único associado ao início do contrato de fornecimento.</p> : <section>
+            {dividaInicial ? <p className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-slate-600">Dívida anterior à entrada do cliente no sistema. Sem leitura de consumo associada.</p> : ligacao ? <p className="rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-slate-600">Taxa de ligação de água. Encargo único associado ao início do contrato de fornecimento.</p> : <section>
                 <h2 className={`mb-2 ${tituloSeccao}`}>Contador · {mesesFactura[factura.mes - 1]}</h2>
                 {estimada ? <div className="rounded-[12px] border border-[#DDE2EE] px-4 py-3">
                     <p className="font-semibold">Consumo estimado · {volumeDocumento(resumo.consumo)}</p>
@@ -66,9 +67,9 @@ export default function FacturaA4({ factura, primeiraLeitura, consumoAnterior, q
             <section>
                 <h2 className={`mb-1 ${tituloSeccao}`}>Discriminação</h2>
                 <table className="w-full border-collapse"><tbody>
-                    <LinhaValor descricao={ligacao ? "Taxa de ligação de água" : "Valor do consumo do período"} valor={resumo.consumoEmitido} />
+                    <LinhaValor descricao={ligacao ? "Taxa de ligação de água" : dividaInicial ? "Dívida inicial (anterior ao sistema)" : "Valor do consumo do período"} valor={resumo.consumoEmitido} />
                     {resumo.acertoLeitura > 0 && <LinhaValor descricao="Acerto de leituras estimadas" valor={resumo.acertoLeitura} />}
-                    {resumo.tarifaMinima && !ligacao && <tr className="border-b border-slate-200"><td colSpan={2} className="pb-2 pt-1 text-[11px] text-slate-600">Tarifa mínima de {moedaDocumento(tarifa.taxa_minima)}, aplicável ao consumo até {volumeDocumento(tarifa.consumo_minimo_m3)}.</td></tr>}
+                    {resumo.tarifaMinima && !ligacao && !dividaInicial && <tr className="border-b border-slate-200"><td colSpan={2} className="pb-2 pt-1 text-[11px] text-slate-600">Tarifa mínima de {moedaDocumento(tarifa.taxa_minima)}, aplicável ao consumo até {volumeDocumento(tarifa.consumo_minimo_m3)}.</td></tr>}
                     {resumo.anterior > 0 && <LinhaValor descricao="Saldo anterior em dívida (sem penalizações)" valor={resumo.anterior} />}
                     {resumo.penalizacoesAnteriores > 0 && <LinhaValor descricao="Penalizações anteriores" valor={resumo.penalizacoesAnteriores} />}
                     <LinhaValor descricao="Penalização na emissão" valor={resumo.multaEmitida} />

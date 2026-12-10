@@ -73,7 +73,7 @@ class AnaliseOperacional
         $zonaDe = fn ($clienteId) => $clientes->get($clienteId)?->zona_id;
 
         $facturas = Factura::whereBetween('created_at', [$inicio, $fim])->where('estado', '!=', 'anulada')
-            ->get(['cliente_id', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida']);
+            ->get(['cliente_id', 'tipo', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida']);
         $pagamentos = Pagamento::whereBetween('pago_em', [$inicio, $fim])->get(['cliente_id', 'valor_pago']);
         $consumos = Leitura::where('mes', $mes->month)->where('ano', $mes->year)->get(['cliente_id', 'leitura_anterior', 'leitura_actual']);
         $vencidas = Factura::whereIn('estado', ['pendente', 'parcial'])->where('data_vencimento', '<', now()->toDateString())

@@ -153,7 +153,7 @@ class Facturacao
         });
     }
 
-    private static function dataVencimentoPadrao(): string
+    public static function dataVencimentoPadrao(): string
     {
         return now()->startOfMonth()->addMonth()->day(10)->toDateString();
     }

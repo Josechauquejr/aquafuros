@@ -43,7 +43,7 @@ class ResumoMensal
         $emitidas = Factura::whereBetween('created_at', [$inicio, $fim])
             ->where('estado', '!=', 'anulada')
             ->withSum('pagamentos', 'valor_pago')
-            ->get(['id', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida', 'estado', 'data_vencimento']);
+            ->get(['id', 'tipo', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida', 'estado', 'data_vencimento']);
         $abertas = $emitidas->whereIn('estado', ['pendente', 'parcial']);
         $falta = fn ($f) => max(0, (float) $f->total_pagar - (float) ($f->pagamentos_sum_valor_pago ?? 0));
 

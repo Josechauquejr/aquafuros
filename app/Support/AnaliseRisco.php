@@ -209,7 +209,7 @@ class AnaliseRisco
         $nome = fn (?int $id) => $id ? (User::withTrashed()->find($id)?->name ?? 'Utilizador removido') : 'Sistema';
 
         $anuladas = Factura::where('estado', 'anulada')->whereBetween('anulada_em', [$inicio, $fim])
-            ->get(['anulada_por', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida']);
+            ->get(['anulada_por', 'tipo', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida']);
         $anulacoes = $anuladas->groupBy('anulada_por')->map(fn ($g, $id) => [
             'utilizador' => $nome($id ?: null), 'quantidade' => $g->count(), 'valor' => round((float) $g->sum(fn ($f) => $f->valorProprio()), 2),
         ])->sortByDesc('quantidade')->values()->all();

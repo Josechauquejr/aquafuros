@@ -92,7 +92,9 @@ export default function Show({ factura, qrUrl }) {
     const emAberto = ["pendente", "parcial"].includes(factura.estado);
 
     const consumo = n(factura.consumo_m3 ?? (leitura ? n(leitura.leitura_actual) - n(leitura.leitura_anterior) : 0));
-    const valorConsumo = n(factura.valor_consumo);
+    const dividaInicial = factura.tipo === "saldo_inicial";
+    // Na dívida inicial o valor está em saldo_inicial (não há consumo).
+    const valorConsumo = dividaInicial ? n(factura.saldo_inicial) : n(factura.valor_consumo);
     const dividaAnterior = factura.divida_anterior_incluida ? n(factura.divida_anterior) : 0;
     const multa = n(factura.multa) + n(factura.multa_anterior) + n(factura.multa_prevista);
     const totalFactura = n(factura.total_pagar) + n(factura.multa_prevista);
@@ -124,14 +126,14 @@ export default function Show({ factura, qrUrl }) {
         {
             rotulo: "ÁGUA GASTA",
             valor: `${formatNumero(consumo)} m³`,
-            conta: leitura ? `${formatNumero(leitura.leitura_actual)} − ${formatNumero(leitura.leitura_anterior)}` : factura.tipo === "ligacao" ? "Taxa de ligação, sem consumo" : "Consumo estimado",
+            conta: leitura ? `${formatNumero(leitura.leitura_actual)} − ${formatNumero(leitura.leitura_anterior)}` : factura.tipo === "ligacao" ? "Taxa de ligação, sem consumo" : dividaInicial ? "Dívida inicial, sem consumo" : "Consumo estimado",
             icone: Gauge,
             href: leitura && !leitura.deleted_at ? `/leituras/${leitura.id}` : null,
         },
         {
-            rotulo: factura.tipo === "ligacao" ? "TAXA DE LIGAÇÃO" : "CONSUMO",
+            rotulo: factura.tipo === "ligacao" ? "TAXA DE LIGAÇÃO" : dividaInicial ? "DÍVIDA INICIAL" : "CONSUMO",
             valor: dinheiro(valorConsumo),
-            conta: !tarifa || factura.tipo === "ligacao" ? "valor fixo" : minimo ? `mínimo do mês (até ${formatNumero(tarifa.consumo_minimo_m3)} m³)` : `${formatNumero(consumo)} m³ × ${dinheiro(tarifa.preco_m3)}`,
+            conta: dividaInicial ? "anterior ao sistema" : !tarifa || factura.tipo === "ligacao" ? "valor fixo" : minimo ? `mínimo do mês (até ${formatNumero(tarifa.consumo_minimo_m3)} m³)` : `${formatNumero(consumo)} m³ × ${dinheiro(tarifa.preco_m3)}`,
             icone: Tag,
         },
         {
@@ -179,7 +181,7 @@ export default function Show({ factura, qrUrl }) {
                     <div className="flex flex-col gap-1.5">
                         <div className="flex flex-wrap items-center gap-2.5">
                             <h1 className="text-[28px] font-bold leading-tight tracking-[-0.6px] text-ink sm:text-4xl dark:text-[#F2F5FB]">
-                                {factura.tipo === "ligacao" ? "Taxa de ligação" : `Factura de ${mes}`}
+                                {factura.tipo === "ligacao" ? "Taxa de ligação" : dividaInicial ? "Dívida inicial" : `Factura de ${mes}`}
                             </h1>
                             <StatusBadge tone={tomEstado}>{estado}</StatusBadge>
                         </div>
@@ -264,7 +266,7 @@ export default function Show({ factura, qrUrl }) {
                                     className="flex h-full min-w-0 items-center overflow-hidden whitespace-nowrap bg-[linear-gradient(90deg,#6EA2FF_0%,#0059FF_55%,#041A53_100%)] px-3 text-white dark:bg-[linear-gradient(90deg,#0059FF_0%,#3A7FFE_100%)]"
                                     style={{ width: `${(valorConsumo / totalFactura) * 100}%` }}
                                 >
-                                    <span className="truncate">{factura.tipo === "ligacao" ? "Taxa" : "Consumo"} {dinheiro(valorConsumo)}</span>
+                                    <span className="truncate">{factura.tipo === "ligacao" ? "Taxa" : dividaInicial ? "Dívida inicial" : "Consumo"} {dinheiro(valorConsumo)}</span>
                                 </span>
                                 {dividaAnterior > 0 && (
                                     <span

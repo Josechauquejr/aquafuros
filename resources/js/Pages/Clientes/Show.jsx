@@ -119,6 +119,8 @@ export default function Show({ cliente, zonas = [], tarifas = [], ajustesLeitura
     const [motivoEstado, setMotivoEstado] = useState("");
     const [removerAccao, setRemoverAccao] = useState(null);
     const [paraReverter, setParaReverter] = useState(null);
+    const [dividaAberta, setDividaAberta] = useState(false);
+    const dividaForm = useForm({ divida_inicial: "" });
     const menuRef = useRef(null);
     const [estadoNome, estadoTom] = estadosCliente[cliente.estado] ?? [cliente.estado, "slate"];
     const pagamentos = cliente.pagamentos ?? [];
@@ -191,6 +193,18 @@ export default function Show({ cliente, zonas = [], tarifas = [], ajustesLeitura
     }, [menuAberto]);
 
     const deve = Number(cliente.saldo_em_aberto ?? 0);
+    // Dívida de antes do sistema: no máximo uma factura saldo_inicial em vigor.
+    const dividaInicial = facturas.find((f) => f.tipo === "saldo_inicial" && f.estado !== "anulada" && !f.deleted_at) ?? null;
+    const dividaComPagamentos = Boolean(dividaInicial && (dividaInicial.estado !== "pendente" || (dividaInicial.pagamentos ?? []).some((p) => !p.deleted_at)));
+    const abrirDivida = () => {
+        dividaForm.setData({ divida_inicial: dividaInicial ? String(Number(dividaInicial.total_pagar)) : "" });
+        dividaForm.clearErrors();
+        setDividaAberta(true);
+    };
+    const guardarDivida = (event) => {
+        event.preventDefault();
+        dividaForm.put(`/clientes/${cliente.numero_cliente}/divida-inicial`, { preserveScroll: true, onSuccess: () => setDividaAberta(false) });
+    };
     const cortado = cliente.estado === "cortado";
     const iniciais = cliente.nome.trim().split(/\s+/).filter(Boolean).map((p, i, arr) => (i === 0 || i === arr.length - 1 ? p[0] : "")).join("").toUpperCase();
     const ultimos = (resumo.evolucao ?? []).slice(-6);
@@ -301,7 +315,14 @@ export default function Show({ cliente, zonas = [], tarifas = [], ajustesLeitura
                                 <Par rotulo="Crédito disponível">{formatMoney(situacao?.credito ?? 0)}</Par>
                                 <Par rotulo="Promessa">{situacao?.promessa ? `${formatMoney(situacao.promessa.valor)} até ${formatDate(situacao.promessa.data)}` : "—"}</Par>
                                 <Par rotulo="Limite de corte">{situacao?.limiteCorte ? formatMoney(situacao.limiteCorte) : "—"}</Par>
+                                <Par rotulo="Dívida inicial">{dividaInicial ? formatMoney(dividaInicial.total_pagar) : "—"}</Par>
                             </div>
+                            {ehAdministrador && !dividaComPagamentos && (
+                                <button type="button" onClick={abrirDivida} className="inline-flex min-h-[40px] items-center gap-2 self-start text-sm font-semibold text-cyan-700 hover:text-cyan-800 dark:text-cyan-400">
+                                    <Banknote className="h-4 w-4" aria-hidden="true" />
+                                    {dividaInicial ? "Corrigir dívida inicial" : "Registar dívida inicial"}
+                                </button>
+                            )}
                             {passouLimite && (
                                 <p className="rounded-md bg-rose-100 px-3 py-2.5 text-[13px] leading-relaxed text-rose-700 dark:bg-[rgba(244,163,154,0.14)] dark:text-rose-300">
                                     Já passou o limite de corte.{situacao.promessa ? ` Se não pagar até ${formatDate(situacao.promessa.data)}, entra em risco de corte.` : " Está em risco de corte."}
@@ -416,7 +437,7 @@ export default function Show({ cliente, zonas = [], tarifas = [], ajustesLeitura
                                         <LinhaLista
                                             key={f.id}
                                             href={`/facturas/${f.numero_factura}`}
-                                            titulo={`${f.numero_factura} · ${mesesLongos[f.mes - 1]}`}
+                                            titulo={`${f.numero_factura} · ${f.tipo === "saldo_inicial" ? "Dívida inicial" : mesesLongos[f.mes - 1]}`}
                                             detalhe={f.data_vencimento ? `vence a ${formatDate(f.data_vencimento)}` : formatDate(f.created_at)}
                                             valor={formatMoney(f.total_pagar)}
                                             etiqueta={<EstadoFactura factura={f} />}
@@ -548,6 +569,23 @@ export default function Show({ cliente, zonas = [], tarifas = [], ajustesLeitura
                     </div>
                     {ehAdministrador && <div><InputLabel htmlFor="cliente-leitura-inicial" value="Leitura inicial do contador" /><TextInput id="cliente-leitura-inicial" type="number" min="0" step="0.01" value={form.data.leitura_inicial} onChange={(e) => form.setData("leitura_inicial", e.target.value)} className="mt-1 block w-full" /><InputError message={form.errors.leitura_inicial} className="mt-1" /><p className="mt-1 text-xs text-muted-foreground">É o valor de abertura, não é consumo mensal e não gera factura. Uma alteração mostra primeiro o efeito no primeiro mês.</p></div>}
                     <div className="flex justify-end gap-2 border-t border-border pt-4"><SecondaryButton type="button" onClick={() => setEditar(false)}>Cancelar</SecondaryButton><PrimaryButton type="submit" disabled={form.processing}>{form.processing ? "A guardar…" : "Guardar alterações"}</PrimaryButton></div>
+                </form>
+            </Modal>
+            <Modal show={dividaAberta} onClose={() => setDividaAberta(false)} title={dividaInicial ? "Corrigir dívida inicial" : "Registar dívida inicial"} description={`${cliente.numero_cliente} · ${cliente.nome}`} maxWidth="md">
+                <form onSubmit={guardarDivida} className="flex flex-col gap-4">
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                        O que o cliente já devia antes de entrar no sistema. Fica numa factura própria: conta no saldo, pode ser paga na Caixa e aparece como dívida anterior na próxima factura. Vence a dia 10 do próximo mês, como as outras.
+                    </p>
+                    <div>
+                        <InputLabel htmlFor="divida-inicial" value="Dívida inicial (MT)" />
+                        <TextInput id="divida-inicial" type="number" min="0" step="0.01" inputMode="decimal" required autoFocus value={dividaForm.data.divida_inicial} onChange={(e) => dividaForm.setData("divida_inicial", e.target.value)} className="mt-1 block w-full" />
+                        <InputError message={dividaForm.errors.divida_inicial} className="mt-1" />
+                        {dividaInicial && <p className="mt-1 text-xs text-muted-foreground">Ponha 0 para remover a dívida inicial.</p>}
+                    </div>
+                    <div className="flex justify-end gap-2">
+                        <SecondaryButton type="button" onClick={() => setDividaAberta(false)}>Cancelar</SecondaryButton>
+                        <PrimaryButton disabled={dividaForm.processing}>Guardar</PrimaryButton>
+                    </div>
                 </form>
             </Modal>
             <Modal show={Boolean(previewInicial)} onClose={() => setPreviewInicial(null)} title="Pré-visualizar leitura inicial" maxWidth="md">

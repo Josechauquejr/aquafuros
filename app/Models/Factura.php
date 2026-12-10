@@ -89,12 +89,18 @@ class Factura extends Model
      * O que esta factura factura DE FACTO (consumo + multa, ou a taxa de
      * ligação), sem a dívida anterior de facturas antigas. Nas facturas
      * antigas o total_pagar incluía essa dívida (a dobrar); nas novas não.
+     * A dívida inicial (tipo saldo_inicial) é dívida de antes do sistema:
+     * conta no saldo em aberto, mas não é facturação de nenhum mês.
      * Versão SQL para somas na base de dados.
      */
-    public const SQL_VALOR_PROPRIO = '(CASE WHEN divida_anterior_incluida THEN total_pagar - divida_anterior - multa_anterior ELSE total_pagar END)';
+    public const SQL_VALOR_PROPRIO = "(CASE WHEN tipo = 'saldo_inicial' THEN 0 WHEN divida_anterior_incluida THEN total_pagar - divida_anterior - multa_anterior ELSE total_pagar END)";
 
     public function valorProprio(): float
     {
+        if ($this->tipo === 'saldo_inicial') {
+            return 0.0;
+        }
+
         return round((float) $this->total_pagar - ($this->divida_anterior_incluida ? (float) $this->divida_anterior + (float) $this->multa_anterior : 0.0), 2);
     }
 

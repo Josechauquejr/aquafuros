@@ -256,7 +256,7 @@ class AnaliseMensal
     {
         [$inicio, $fim] = MesReferencia::intervalo($mes);
 
-        $emitidas = Factura::whereBetween('created_at', [$inicio, $fim])->where('estado', '!=', 'anulada')->get(['total_pagar', 'divida_anterior', 'divida_anterior_incluida', 'multa', 'tipo']);
+        $emitidas = Factura::whereBetween('created_at', [$inicio, $fim])->where('estado', '!=', 'anulada')->where('tipo', '!=', 'saldo_inicial')->get(['total_pagar', 'divida_anterior', 'divida_anterior_incluida', 'multa', 'tipo']);
         $facturado = (float) $emitidas->sum(fn ($f) => $f->valorProprio());
         $multas = (float) $emitidas->sum('multa');
         $ligacao = (float) $emitidas->where('tipo', 'ligacao')->sum(fn ($f) => $f->valorProprio());

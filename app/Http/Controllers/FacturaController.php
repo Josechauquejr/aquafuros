@@ -135,7 +135,7 @@ class FacturaController extends Controller
                 'consumo_anterior' => $leituraAnterior ? $leituraAnterior->consumo() : null,
                 'factura_anterior' => $facturaAnterior,
                 'factura_inicial_editavel' => $cliente !== null
-                    && $factura->tipo !== 'ligacao'
+                    && ! in_array($factura->tipo, ['ligacao', 'saldo_inicial'], true)
                     && $factura->leitura_id === null
                     && $factura->leitura_estimada_id === null
                     && ! $clientesComLeituras->has($factura->cliente_id),
@@ -396,7 +396,7 @@ class FacturaController extends Controller
         $cliente = $factura->cliente()->withTrashed()->first();
 
         return $cliente !== null
-            && $factura->tipo !== 'ligacao'
+            && ! in_array($factura->tipo, ['ligacao', 'saldo_inicial'], true)
             && $factura->leitura_id === null
             && $factura->leitura_estimada_id === null
             && ! $cliente->leituras()->withTrashed()->exists();

@@ -77,7 +77,7 @@ class AnaliseFinanceira
     public static function evolucaoDivida(Carbon $referencia, int $meses = 12): array
     {
         $facturas = Factura::with('pagamentos:id,factura_id,valor_pago,pago_em')
-            ->get(['id', 'created_at', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida', 'estado', 'anulada_em']);
+            ->get(['id', 'created_at', 'tipo', 'total_pagar', 'divida_anterior', 'divida_anterior_incluida', 'estado', 'anulada_em']);
 
         return collect(range($meses - 1, 0))->map(function ($atras) use ($referencia, $facturas) {
             $mes = $referencia->copy()->startOfMonth()->subMonthsNoOverflow($atras);

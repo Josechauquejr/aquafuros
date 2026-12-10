@@ -28,6 +28,7 @@ export default function FacturaTermica58mm({ factura, primeiraLeitura, consumoAn
     const { empresa } = usePage().props;
     const resumo = resumoDocumento(factura);
     const ehLigacao = factura.tipo === "ligacao";
+    const ehDividaInicial = factura.tipo === "saldo_inicial";
     const leitura = factura.leitura;
     const consumo = leitura ? consumoLeitura(leitura) : (factura.consumo_m3 ?? null);
     const estimada = factura.tipo === "consumo_estimado";
@@ -45,6 +46,7 @@ export default function FacturaTermica58mm({ factura, primeiraLeitura, consumoAn
 
             <p className="text-center font-bold">FACTURA {factura.numero_factura}</p>
             {ehLigacao && <p className="text-center">TAXA DE LIGAÇÃO DE ÁGUA</p>}
+            {ehDividaInicial && <p className="text-center">DÍVIDA INICIAL</p>}
             <p className="text-center">Emitida {formatDate(factura.created_at)}</p>
             <Linha />
 
@@ -57,7 +59,9 @@ export default function FacturaTermica58mm({ factura, primeiraLeitura, consumoAn
             {factura.cliente?.data_adesao && <p>Cliente desde: {formatDate(factura.cliente.data_adesao)}</p>}
             <Linha />
 
-            {ehLigacao ? (
+            {ehDividaInicial ? (
+                <p>Dívida anterior à entrada no sistema. Sem leitura associada.</p>
+            ) : ehLigacao ? (
                 <>
                     <p>Taxa única de novo contrato de água.</p>
                     <p>Sem leitura de consumo associada.</p>
@@ -86,7 +90,7 @@ export default function FacturaTermica58mm({ factura, primeiraLeitura, consumoAn
             <Linha />
 
             <div className="flex justify-between">
-                    <span>Valor consumo</span>
+                    <span>{ehDividaInicial ? "Dívida inicial" : "Valor consumo"}</span>
                 <span>{formatCurrency(resumo.consumoEmitido)}</span>
             </div>
             {resumo.acertoLeitura > 0 && <div className="flex justify-between"><span>Acerto de estimativas</span><span>{formatCurrency(resumo.acertoLeitura)}</span></div>}

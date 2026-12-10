@@ -15,6 +15,7 @@ export default function FacturaCompacta({ factura, empresa, qrUrl }) {
     const resumo = resumoDocumento(factura);
     const leitura = factura.leitura;
     const ligacao = factura.tipo === "ligacao";
+    const dividaInicial = factura.tipo === "saldo_inicial";
     const meios = [
         ["M-Pesa", empresa?.mpesa_numero, empresa?.mpesa_titular],
         ["E-Mola", empresa?.emola_numero, empresa?.emola_titular],
@@ -22,7 +23,7 @@ export default function FacturaCompacta({ factura, empresa, qrUrl }) {
     // Quando todas as contas têm o mesmo titular, mostra-o uma só vez.
     const titulares = [...new Set(meios.map(([, , titular]) => titular).filter(Boolean))];
     const linhas = [
-        [ligacao ? "Taxa de ligação" : `Consumo ${volumeDocumento(resumo.consumo)}`, resumo.consumoEmitido],
+        [ligacao ? "Taxa de ligação" : dividaInicial ? "Dívida inicial" : `Consumo ${volumeDocumento(resumo.consumo)}`, resumo.consumoEmitido],
         ...(resumo.acertoLeitura !== 0 ? [["Acerto de leituras", resumo.acertoLeitura]] : []),
         ...(resumo.saldoAnterior > 0 ? [["Dívida anterior", resumo.saldoAnterior]] : []),
         ...(resumo.multaEmitida > 0 ? [["Multa por atraso", resumo.multaEmitida]] : []),
@@ -47,7 +48,7 @@ export default function FacturaCompacta({ factura, empresa, qrUrl }) {
                     </div>
                 </div>
                 <div>
-                    <p className="text-[7pt] font-extrabold tracking-[1.5px] text-brand">FACTURA</p>
+                    <p className="text-[7pt] font-extrabold tracking-[1.5px] text-brand">{dividaInicial ? "DÍVIDA INICIAL" : "FACTURA"}</p>
                     <p className="text-[10pt] font-bold">{factura.numero_factura}</p>
                     <span className={`mt-[0.5mm] inline-block rounded border px-1 py-[0.3mm] text-[6.5pt] font-semibold ${estado.classes}`}>{estado.label}</span>
                 </div>
@@ -72,7 +73,8 @@ export default function FacturaCompacta({ factura, empresa, qrUrl }) {
                         {factura.cliente?.bairro ? ` · ${factura.cliente.bairro}` : ""}
                     </p>
                 </div>
-                {!ligacao && (
+                {dividaInicial && <p className="rounded-[1.8mm] border border-[#DDE2EE] px-[2.5mm] py-[2mm] text-[7.5pt] text-slate-600">Dívida anterior à entrada do cliente no sistema. Sem leitura de consumo associada.</p>}
+                {!ligacao && !dividaInicial && (
                     <div className="grid grid-cols-3 overflow-hidden rounded-[1.8mm] border border-[#DDE2EE] text-center text-[7.5pt]">
                         <div className="border-r border-[#DDE2EE] px-[1.2mm] py-[2.2mm]">
                             <p className="text-slate-600">Leitura anterior</p>
@@ -104,7 +106,7 @@ export default function FacturaCompacta({ factura, empresa, qrUrl }) {
                             </tr>
                         </tbody>
                     </table>
-                    {resumo.tarifaMinima && !ligacao && (
+                    {resumo.tarifaMinima && !ligacao && !dividaInicial && (
                         <p className="mt-[1.2mm] text-[6.8pt] leading-snug text-slate-600">
                             Tarifa mínima de {moedaDocumento(factura.cliente.tarifa.taxa_minima)}, aplicável ao consumo até {volumeDocumento(factura.cliente.tarifa.consumo_minimo_m3)}.
                         </p>

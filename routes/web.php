@@ -24,6 +24,7 @@ use App\Http\Controllers\Dev\OperacoesController as DevOperacoesController;
 use App\Http\Controllers\Dev\PainelController as DevPainelController;
 use App\Http\Controllers\Dev\SaudeController as DevSaudeController;
 use App\Http\Controllers\EmailEnviadoController;
+use App\Http\Controllers\DividaInicialController;
 use App\Http\Controllers\FacturaController;
 use App\Http\Controllers\GestorDashboardController;
 use App\Http\Controllers\LeituraController;
@@ -133,6 +134,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // administrador tem acesso.
         // Uma só página para as 3 lixeiras (?tipo=clientes|leituras|pagamentos).
         Route::get('lixeira', [LixeiraController::class, 'index'])->name('lixeira.index');
+
+        // Dívida anterior à entrada do cliente no sistema (ficha do cliente ou importação Excel/CSV).
+        Route::get('clientes/dividas-iniciais/modelo', [DividaInicialController::class, 'modelo'])->name('clientes.dividas-iniciais.modelo');
+        Route::post('clientes/dividas-iniciais/previsualizar', [DividaInicialController::class, 'previsualizar'])->name('clientes.dividas-iniciais.preview');
+        Route::post('clientes/dividas-iniciais', [DividaInicialController::class, 'importar'])->name('clientes.dividas-iniciais.importar');
+        Route::put('clientes/{cliente}/divida-inicial', [DividaInicialController::class, 'definir'])->name('clientes.divida-inicial.update');
 
         Route::post('clientes/lixeira/{id}/restaurar', [LixeiraController::class, 'restaurar'])->name('clientes.lixeira.restaurar');
         Route::delete('clientes/lixeira/{id}', [LixeiraController::class, 'destroyDefinitivo'])->name('clientes.lixeira.destruir');

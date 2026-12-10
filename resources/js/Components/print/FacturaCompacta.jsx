@@ -42,8 +42,8 @@ export default function FacturaCompacta({ factura, empresa, qrUrl }) {
                         <Droplets className="h-[7mm] w-[7mm] shrink-0 text-brand" aria-hidden="true" />
                     )}
                     <div className="min-w-0 leading-tight">
-                        <p className="truncate text-[9pt] font-bold">{empresa?.nome ?? "Aquafuros"}</p>
-                        {empresa?.localizacao && <p className="truncate text-[7pt] text-slate-600">{empresa.localizacao}</p>}
+                        <p className="break-words text-[8.5pt] font-bold">{empresa?.nome ?? "Aquafuros"}</p>
+                        {empresa?.localizacao && <p className="mt-[0.5mm] break-words text-[7pt] text-slate-600">{empresa.localizacao}</p>}
                     </div>
                 </div>
                 <div>
